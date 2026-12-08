@@ -33,8 +33,30 @@ jobs:
     needs: [test_html, test_js]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: echo "A"
+      - uses: actions/checkout@v7
+      - name: Create build folder
+        run: |
+          mkdir build
+          mkdir build/test_data
+
+      - name: Copy files
+        run: |
+          cp room_planning.html build/
+          cp base.css build/
+          cp test.json build/test_data/
+
+      - name: Minify JavaScript
+        run: |
+          curl -X POST \
+          -F "input=<script.js" \
+          https://www.toptal.com/developers/javascript-minifier/api/raw \
+          > build/script.js
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: build/
 
   deploy:
     needs: build
