@@ -22,8 +22,16 @@ jobs:
   test_js:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: echo "A"
+      - uses: actions/checkout@v7
+      - name: Validate JavaScript
+        run: |
+          curl -X POST \
+          -F "input=<script.js" \
+          https://www.toptal.com/developers/javascript-minifier/api/raw \
+          > result.txt
+
+          cat result.txt
+          grep '"errors"' result.txt && exit 1 || exit 0
 
   build:
     needs: [test_html, test_js]
